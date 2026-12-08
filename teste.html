@@ -1,15 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head><script>
-window.__ctxs=[];window.__nodes=[];window.__log=[];
+window.__ctxs=[];window.__log=[];window.__max=0;window.__ans=[];
 (function(){const AC=window.AudioContext;
-window.AudioContext=function(...a){const c=new AC(...a);window.__ctxs.push(c);window.__log.push('ctx');return c};
+window.AudioContext=function(...a){const c=new AC(...a);window.__ctxs.push(c);const an=c.createAnalyser();an.fftSize=2048;c.__an=an;window.__ans.push(an);window.__log.push('ctx');return c};
 window.AudioContext.prototype=AC.prototype;
-const AW=window.AudioWorkletNode;
-window.AudioWorkletNode=function(ctx,name,opt){const n=new AW(ctx,name,opt);window.__nodes.push(n);window.__log.push('worklet '+name);const an=ctx.createAnalyser();an.fftSize=2048;n.connect(an);n.__an=an;return n};
-window.AudioWorkletNode.prototype=AW.prototype;
-window.__max=0;
-setInterval(()=>{for(const nd of window.__nodes){const a=new Float32Array(2048);nd.__an.getFloatTimeDomainData(a);for(const v of a)window.__max=Math.max(window.__max,Math.abs(v));}},30);
+const con=AudioNode.prototype.connect;
+AudioNode.prototype.connect=function(dest,...r){if(dest instanceof AudioDestinationNode && this.context.__an && this!==this.context.__an){window.__log.push('->dest '+this.constructor.name);con.call(this,this.context.__an);}return con.call(this,dest,...r)};
+setInterval(()=>{for(const an of window.__ans){const a=new Float32Array(2048);an.getFloatTimeDomainData(a);for(const v of a)window.__max=Math.max(window.__max,Math.abs(v));}},30);
 })();
 </script>
 
